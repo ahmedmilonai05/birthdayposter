@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Party — Birthday Photo Frame Studio</title>
+<meta name="description" content="Design a birthday photo frame in 300 original designs, every print size from 3R to 12L, and export a genuine CMYK PDF for your print shop. Photos never leave your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2343301c'/%3E%3Cpath d='M14 50V30a18 18 0 0 1 36 0v20z' fill='%23f7efdd'/%3E%3Ccircle cx='32' cy='34' r='7' fill='%23e4572e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#studio" aria-label="Paper Party home">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#43301c"/><path d="M14 50V30a18 18 0 0 1 36 0v20z" fill="#f7efdd"/><circle cx="32" cy="34" r="7" fill="#e4572e"/><path d="M20 18l3 3M44 18l-3 3M32 12v5" stroke="#d9b36a" stroke-width="3" stroke-linecap="round"/></svg>
+    <span class="brand-text">Paper Party<small>Birthday Frame Studio</small></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#studio">Studio</a>
+    <a href="#studio" data-goto="design">300 Designs</a>
+    <a href="#print-guide">Print Guide</a>
+  </nav>
+  <button class="btn btn-primary btn-small" id="topDownload" type="button">Download CMYK PDF</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">A boutique print studio in your browser</p>
+      <h1>Many photos. One birthday frame. <em>Printed properly.</em></h1>
+      <p class="hero-sub">Pick a design, drop in many photos of one person, choose a real print size from 3R to 12L,
+      and export a genuine CMYK PDF with an embedded ICC profile — made entirely on your device.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="heroUpload" type="button">Upload photos</button>
+        <button class="btn btn-ghost" data-goto="design" type="button">Browse 300 designs</button>
+      </div>
+      <ul class="hero-points">
+        <li>300 designs — collage, heart, calendar &amp; scrapbook frames</li>
+        <li>300 DPI · exact inches · CMYK + ICC profile</li>
+        <li>Your photo never leaves this device</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-card hc1"><span class="hc-arch"></span><span class="hc-line wide"></span><span class="hc-line"></span></div>
+      <div class="hero-card hc2"><span class="hc-circle"></span><span class="hc-line wide"></span><span class="hc-line"></span></div>
+      <div class="hero-card hc3"><span class="hc-bars"><i></i><i></i><i></i></span><span class="hc-line wide"></span></div>
+      <svg class="hero-confetti" viewBox="0 0 300 220"><g fill="#e4572e"><rect x="20" y="30" width="10" height="4" transform="rotate(30 25 32)"/><circle cx="270" cy="50" r="4"/></g><g fill="#b8862f"><path d="M250 160l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="40" cy="170" r="4"/></g><g fill="#4e9a8f"><rect x="140" y="14" width="10" height="4" transform="rotate(-24 145 16)"/><path d="M70 90l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g></svg>
+    </div>
+  </section>
+
+  <section class="studio" id="studio">
+    <div class="preview-col">
+      <div class="preview-stage" id="previewStage">
+        <canvas id="preview" tabindex="0" role="img"
+          aria-label="Live preview of your birthday frame. Drag to move the photo, or use arrow keys."></canvas>
+        <div class="drop-hint" id="dropHint" hidden>Drop your photo to place it in the frame</div>
+      </div>
+      <div class="preview-meta">
+        <div>
+          <strong id="metaDesign">—</strong>
+          <span id="metaSize">—</span>
+        </div>
+        <span class="badge badge-rgb" title="The screen preview is an sRGB approximation of the CMYK print file">Screen preview · sRGB</span>
+      </div>
+      <div class="warnings" id="warnings" aria-live="polite"></div>
+      <p class="preview-tip">Drag the photo inside the frame to reposition it. Scroll or pinch is not needed — use the Photo tab sliders for zoom and rotation.</p>
+    </div>
+
+    <div class="panel-col">
+      <div class="tabs" role="tablist" aria-label="Editor steps">
+        <button role="tab" data-tab="design" aria-selected="true" type="button"><span>1</span>Design</button>
+        <button role="tab" data-tab="photo" aria-selected="false" type="button"><span>2</span>Photo</button>
+        <button role="tab" data-tab="text" aria-selected="false" type="button"><span>3</span>Text</button>
+        <button role="tab" data-tab="size" aria-selected="false" type="button"><span>4</span>Size</button>
+        <button role="tab" data-tab="export" aria-selected="false" type="button"><span>5</span>Export</button>
+      </div>
+
+      <section class="tab-panel" id="panel-design" role="tabpanel">
+        <div class="panel-head">
+          <h2>Choose a design</h2>
+          <p><strong id="designCount">300</strong> original designs — 12 layouts × 25 art directions. Every one is re-composed for your print size, including a true square design for 5S.</p>
+        </div>
+        <div class="gallery-tools">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="designSearch" type="search" placeholder="Search gold, kids, film, arch…" aria-label="Search designs">
+          </label>
+          <label class="select-box">Layout
+            <select id="layoutFilter" aria-label="Filter by layout"></select>
+          </label>
+        </div>
+        <div class="chips" id="categoryChips" role="group" aria-label="Design categories"></div>
+        <div class="gallery" id="gallery"></div>
+        <div class="gallery-sentinel" id="gallerySentinel"></div>
+        <p class="gallery-end" id="galleryEnd" hidden>You have seen every design in this filter.</p>
+      </section>
+
+      <section class="tab-panel" id="panel-photo" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Your photo</h2>
+          <p>Processed locally in your browser. Nothing is uploaded, ever.</p>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="16" width="48" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="34" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 16l4-6h12l4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+          <strong id="dropzoneTitle">Drop photos here, or tap to choose</strong>
+          <span>Add many photos of one person — collage, polaroid and film designs place them all in one frame. JPG, PNG, WebP; HEIC works in Safari.</span>
+          <button class="btn btn-primary" id="choosePhoto" type="button">Choose photos</button>
+        </div>
+        <input id="photoInput" type="file" accept="image/*,.heic,.heif" multiple hidden>
+        <div class="photo-actions" id="photoActions" hidden>
+          <button class="btn btn-ghost" id="replacePhoto" type="button">Add more photos</button>
+          <button class="btn btn-ghost" id="cutoutPhoto" type="button">Remove main photo background</button>
+          <button class="btn btn-ghost btn-danger" id="removePhoto" type="button">Remove all</button>
+          <span class="photo-info" id="photoInfo"></span>
+        </div>
+        <div class="photo-list" id="photoList" aria-label="Uploaded photos"></div>
+        <div class="controls" id="cropControls">
+          <label class="slider-row">Zoom
+            <input id="zoom" type="range" min="1" max="3" step="0.01" value="1">
+            <output id="zoomOut">100%</output>
+          </label>
+          <label class="slider-row">Move left / right
+            <input id="offsetX" type="range" min="-1" max="1" step="0.01" value="0">
+            <output id="offsetXOut">0</output>
+          </label>
+          <label class="slider-row">Move up / down
+            <input id="offsetY" type="range" min="-1" max="1" step="0.01" value="0">
+            <output id="offsetYOut">0</output>
+          </label>
+          <label class="slider-row">Rotate
+            <input id="rotation" type="range" min="-180" max="180" step="1" value="0">
+            <output id="rotationOut">0°</output>
+          </label>
+          <div class="control-buttons">
+            <button class="btn btn-ghost btn-small" id="rotate90" type="button">Rotate 90°</button>
+            <button class="btn btn-ghost btn-small" id="resetCrop" type="button">Reset crop</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-text" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Personalise</h2>
+          <p>The greeting is set into the artwork itself, so the print matches this preview exactly.</p>
+        </div>
+        <label class="field">Birthday name
+          <input id="nameInput" type="text" maxlength="40" placeholder="e.g. Ayesha" autocomplete="off">
+        </label>
+        <label class="field">Age <span class="field-note">(optional — used by Big Numeral designs)</span>
+          <input id="ageInput" type="text" inputmode="numeric" maxlength="3" placeholder="e.g. 7" autocomplete="off">
+        </label>
+        <label class="field">Birthday date <span class="field-note">(shown as a mini calendar with a heart, in calendar designs)</span>
+          <input id="dateInput" type="date">
+        </label>
+        <label class="field">Short message
+          <textarea id="messageInput" rows="3" maxlength="140" placeholder="e.g. Wishing you a year as bright as your smile."></textarea>
+          <span class="field-note"><span id="messageCount">0</span>/140 — short messages print largest, especially at 3R and 4R.</span>
+        </label>
+        <div class="warnings" id="textWarnings" aria-live="polite"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-size" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Print size</h2>
+          <p>Exact physical inches at 300 DPI. 4R is the classic photo-lab size and our default.</p>
+        </div>
+        <div class="size-grid" id="sizeGrid" role="radiogroup" aria-label="Print sizes"></div>
+        <div class="custom-size">
+          <h3>Custom size</h3>
+          <div class="custom-row">
+            <label class="field">Width (in)
+              <input id="customW" type="number" min="1" max="30" step="0.25" placeholder="e.g. 9">
+            </label>
+            <span class="custom-x">×</span>
+            <label class="field">Height (in)
+              <input id="customH" type="number" min="1" max="30" step="0.25" placeholder="e.g. 13">
+            </label>
+            <button class="btn btn-ghost" id="applyCustom" type="button">Use custom</button>
+          </div>
+          <p class="field-note" id="customNote">Between 1 and 30 inches per side. Very large sizes make very large files — your print shop can advise.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-export" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Print review &amp; export</h2>
+          <p>Check the details, then download. The CMYK file is converted with a real ICC profile on your device.</p>
+        </div>
+        <dl class="preflight" id="preflight"></dl>
+        <div class="warnings" id="exportWarnings" aria-live="polite"></div>
+
+        <fieldset class="export-options">
+          <legend>Colour profile</legend>
+          <label class="radio-row">
+            <input type="radio" name="profile" value="bundled" checked>
+            <span><strong>CGATS21 CRPC6</strong> — GRACoL 2013 coated condition (bundled fallback, TAC 320%)</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="profile" value="custom">
+            <span><strong>Your print shop's profile</strong> — upload their .icc file (stays on this device)</span>
+          </label>
+          <div class="profile-upload" id="profileUpload" hidden>
+            <input id="profileInput" type="file" accept=".icc,.icm">
+            <span id="profileName" class="field-note">No profile chosen yet.</span>
+          </div>
+          <label class="select-box inline">Rendering intent
+            <select id="intentSelect">
+              <option value="0" selected>Perceptual (best for photos)</option>
+              <option value="1">Relative colorimetric</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="bleedCheck">
+            <span>Add 3&nbsp;mm bleed on all sides <span class="field-note">(only if your print shop asked for it; photo labs usually want exact size, no bleed, no crop marks)</span></span>
+          </label>
+        </fieldset>
+
+        <div class="export-buttons">
+          <button class="btn btn-primary btn-big" id="exportCmyk" type="button">
+            Download CMYK PDF
+            <small id="exportCmykSub">DeviceCMYK · embedded ICC output intent</small>
+          </button>
+          <button class="btn btn-ghost" id="exportRgb" type="button">
+            Download sRGB JPG
+            <small>For photo labs that prefer RGB</small>
+          </button>
+          <button class="btn btn-link" id="exportGeneric" type="button">Colour engine not loading? Download generic CMYK PDF (no profile)</button>
+        </div>
+        <div class="progress" id="exportProgress" hidden>
+          <div class="progress-bar"><i id="progressFill"></i></div>
+          <span id="progressText">Preparing…</span>
+        </div>
+        <p class="export-note">Large sizes (10L, 12L) produce large lossless CMYK files — that is normal.
+        Ask your print shop which profile, bleed and PDF flavour they want; if they give you a profile, upload it above and export again.</p>
+      </section>
+
+      <div class="panel-foot">
+        <button class="btn btn-link" id="resetAll" type="button">Start over</button>
+        <span>Design, text and size are remembered on this device. Your photo is not stored.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="print-guide" id="print-guide">
+    <h2>Before you print</h2>
+    <div class="guide-grid">
+      <article>
+        <h3>CMYK or RGB?</h3>
+        <p>Print shops and offset presses work in CMYK — use the CMYK PDF there. Many photo labs are RGB-native and convert sRGB themselves; for them the sRGB JPG can look better. When in doubt, ask the lab which they prefer.</p>
+      </article>
+      <article>
+        <h3>Which profile?</h3>
+        <p>Colour depends on printer, ink and paper, so no single profile is right everywhere. Our bundled CGATS21 CRPC6 is a clearly named coated-stock fallback. Your print shop's own ICC profile is always preferable — upload it in the Export tab.</p>
+      </article>
+      <article>
+        <h3>Bleed &amp; marks</h3>
+        <p>Photo prints are normally exact-size with no bleed and no crop marks, so that is the default. Add the 3&nbsp;mm bleed only if your printer asks for it. We never add trim marks or claim a PDF/X flavour we have not preflighted.</p>
+      </article>
+      <article>
+        <h3>Photo resolution</h3>
+        <p>At 300 DPI a 12L print needs 3600 × 5400 pixels. The studio warns you when your photo may look soft at the chosen size — a smaller size or a sharper original will print better than upscaling.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>Paper Party</strong> — an original birthday frame studio. All 300 designs are drawn in code; no stock artwork.</p>
+  <p>Colour conversion by LittleCMS (MIT). Bundled profile: CGATS21_CRPC6, © X-Rite, made available by IDEAlliance — may be used, embedded and shared unmodified.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="resetDialog" class="dialog">
+  <h3>Start over?</h3>
+  <p>This clears the photo, name, message and crop. Your chosen design and size stay.</p>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" id="resetCancel" type="button">Keep editing</button>
+    <button class="btn btn-primary" id="resetConfirm" type="button">Start over</button>
+  </div>
+</dialog>
+
+<canvas id="celebration" aria-hidden="true"></canvas>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
