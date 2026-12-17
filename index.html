@@ -2780,17 +2780,18 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
   };
   // 5-wide heart of large cells; cells mostly hidden by `cover` (the
   // main photo rect) are skipped so no sliver place is ever drawn.
-  const heartCells = (ox, oy, cellW, cellH, filter, slotBase, pickBase, cover, slotCount = 11) => {
-    const rows = [".X.X.", "XXXXX", "XXXXX", ".XXX.", "..X.."];
+  const heartCells = (ox, oy, cellW, cellH, filter, slotBase, pickBase, cover, slotCount = 11, rowsPattern, cover2) => {
+    const rows = rowsPattern || [".X.X.", "XXXXX", "XXXXX", ".XXX.", "..X.."];
     const gap = Math.max(2, cellW * 0.07);
     let n = 0;
     rows.forEach((row, ry) => [...row].forEach((ch, cxI) => {
       if (ch !== "X") return;
-      const px = ox + cxI * cellW + gap / 2, py = oy + ry * cellH + gap / 2;
+      const px = ox + (cxI + (row[0] === "<" ? -0.5 : 0)) * cellW + gap / 2, py = oy + ry * cellH + gap / 2;
       const cw = cellW - gap, chh = cellH - gap;
-      if (cover) {
-        const ovx = Math.max(0, Math.min(px + cw, cover.x + cover.w) - Math.max(px, cover.x));
-        const ovy = Math.max(0, Math.min(py + chh, cover.y + cover.h) - Math.max(py, cover.y));
+      for (const cov of [cover, cover2]) {
+        if (!cov) continue;
+        const ovx = Math.max(0, Math.min(px + cw, cov.x + cov.w) - Math.max(px, cov.x));
+        const ovy = Math.max(0, Math.min(py + chh, cov.y + cov.h) - Math.max(py, cov.y));
         if (ovx * ovy > cw * chh * 0.3) return;
       }
       const i = n++;
@@ -2868,7 +2869,7 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
     glow.addColorStop(0, paper); glow.addColorStop(1, soft);
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     scatter(ctx, design, { x: m, y: m * 0.5, w: W - m * 2, h: H * 0.08 }, 8, 0.11 * u, seed, 0.75);
-    const panelW = W * 0.235, panelH = H * (sq ? 0.42 : 0.46);
+    const panelW = W * 0.235, panelH = H * (sq ? 0.39 : 0.43);
     const panelY = m * 1.1;
     [W * 0.035, W * 0.73].forEach((px, i) => {
       ctx.save();
@@ -2880,12 +2881,12 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
         pick(i + 1), content, design, u, false);
       ctx.restore();
     });
-    const mw2 = W * 0.43, mh2 = H * (sq ? 0.42 : 0.46);
+    const mw2 = W * 0.43, mh2 = H * (sq ? 0.39 : 0.43);
     photoWin = { x: (W - mw2) / 2, y: m * 0.9, w: mw2, h: mh2, radius: 0.05 * u, blend: true,
       stroke: paper, strokeWidth: Math.max(2, 0.04 * u) };
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
     // mini row below the panels — clear of them, fully visible
-    const sw3 = W * 0.2, sh3 = H * (sq ? 0.095 : 0.105);
+    const sw3 = W * 0.21, sh3 = H * (sq ? 0.125 : 0.13);
     const miniY = panelY + panelH + H * 0.025;
     for (let i = 0; i < 3; i++) {
       const sx = W * 0.17 + i * (sw3 + W * 0.03);
@@ -2999,46 +3000,22 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
       }
     });
     ctx.restore();
-    // Heart of LARGE cells (7-wide silhouette, each cell >= ~9% of the
-    // frame width — the old 9x9 mosaic cells were tiny and the centre
-    // main photo hid a dozen of them completely). Cells mostly covered
-    // by the main photo are not drawn at all, so every visible cell is
-    // a clearly usable photo place and tapping the main photo can
-    // never select a hidden cell underneath it.
-    const heartW = W * (sq ? 0.68 : form === "tall" ? 0.92 : 0.84);
-    const cellS = heartW / 7;
-    const cellH = cellS * 0.94;
-    const cellGap = Math.max(2, cellS * 0.07);
-    const heartTop = H * (sq ? 0.235 : form === "tall" ? 0.235 : 0.23);
-    const heartH = cellH * 6;
-    const mainW = W * (sq ? 0.25 : 0.29), mainH = mainW * 1.15;
-    const mainX = W / 2 - mainW / 2, mainY = heartTop + heartH * 0.24;
-    const rows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
-    let cellIdx = 0;
-    rows.forEach((row, ry) => {
-      [...row].forEach((ch, cxI) => {
-        if (ch !== "X") return;
-        const px = W / 2 - heartW / 2 + cxI * cellS + cellGap / 2;
-        const py = heartTop + ry * cellH + cellGap / 2;
-        const cw = cellS - cellGap, chh = cellH - cellGap;
-        // skip cells the main photo would mostly hide (sliver rule)
-        const ox = Math.max(0, Math.min(px + cw, mainX + mainW) - Math.max(px, mainX));
-        const oy = Math.max(0, Math.min(py + chh, mainY + mainH) - Math.max(py, mainY));
-        if (ox * oy > cw * chh * 0.22) return;
-        const i = cellIdx++;
-        // ~23 visible cells cycle through 11 photo places (+ centre
-        // main = 12 uploads max), repeating uploaded photos when
-        // fewer are given instead of showing placeholder glyphs.
-        const cellPick = photos.length > 1 ? 1 + (i % (photos.length - 1)) : 0;
-        drawPhoto(ctx, { x: px, y: py, w: cw, h: chh, radius: 0.03 * u,
-          slotId: 1 + (i % 11) },
-          pick(cellPick), content, design, u, false);
-      });
-    });
+    // Heart of LARGE cells: 5-wide silhouette, each cell ~15-17% of
+    // frame width so every photo is clearly recognisable (the old
+    // 7-wide mosaic cells were tiny). Cells mostly covered by the
+    // main photo are skipped by heartCells (no sliver places).
+    const cellW = W * (sq ? 0.15 : form === "tall" ? 0.17 : 0.165);
+    const cellH = cellW * 0.82;
+    const heartTop = H * (sq ? 0.185 : 0.2);
+    const heartH = cellH * 5;
+    const mainW = W * 0.3, mainH = mainW * 1.15;
+    const mainX = W / 2 - mainW / 2, mainY = heartTop + cellH * 1.25;
+    heartCells(W / 2 - cellW * 2.5, heartTop, cellW, cellH, undefined, 1, 0,
+      { x: mainX, y: mainY, w: mainW, h: mainH }, 11);
     photoWin = { x: mainX, y: mainY, w: mainW, h: mainH, slotId: 0,
       stroke: paper, strokeWidth: Math.max(2, 0.045 * u) };
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
-    const r = textBlock(ctx, design, content, W / 2, heartTop + heartH + H * 0.02,
+    const r = textBlock(ctx, design, content, W / 2, heartTop + heartH + H * 0.025,
       W - m * 2, u, { nameIn: sq ? 0.28 : 0.32, noKicker: true });
     fits = r.fits;
     scatter(ctx, design, { x: m * 0.7, y: H - m * 1.15, w: W * 0.3, h: m * 0.6 }, 3, 0.16 * u, seed, 0.9);
@@ -3087,9 +3064,9 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
         ctx.fillText(ln, W / 2, titleY + tf5.px * 0.98 + 0.36 * u + i * 0.16 * u * MESSAGE_SCALE));
     }
     ctx.restore();
-    // Dense 6x3 memory grid (market frames are photo-filled, not sparse)
-    const cols5 = 6, rows5 = 3, gap5 = 0.045 * u;
-    const gw = W - m * 1.7, gh = H * (sq ? 0.31 : 0.34);
+    // Dense 5x3 memory grid of large, recognisable cells (market frames are photo-filled, not sparse)
+    const cols5 = 5, rows5 = 3, gap5 = 0.045 * u;
+    const gw = W - m * 1.7, gh = H * (sq ? 0.345 : 0.36);
     const cw5 = (gw - gap5 * (cols5 - 1)) / cols5;
     const ch5 = (gh - gap5 * (rows5 - 1)) / rows5;
     const gridY = H - m * 0.8 - gh;
@@ -3103,7 +3080,7 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(-cw5 / 2 - 0.028 * u, -ch5 / 2 - 0.028 * u, cw5 + 0.056 * u, ch5 + 0.056 * u);
         ctx.translate(-(px + cw5 / 2), -(py + ch5 / 2));
-        // 18 grid cells cycle through 11 photo places (+ main = 12
+        // 15 grid cells cycle through 11 photo places (+ main = 12
         // uploads max), repeating uploaded photos when fewer are given.
         const cell5 = idx5++ - 1;
         const pick5 = photos.length > 1 ? 1 + (cell5 % (photos.length - 1)) : 0;
@@ -3114,17 +3091,17 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
     }
     fits = nm5.fits;
   } else if (L === 6) { // Two-Hero Grid (most repeated market template)
-    const heroH = H * (form === "square" ? 0.38 : 0.44), heroW = (W - m * 1.4) / 2;
+    const heroH = H * (form === "square" ? 0.34 : 0.39), heroW = (W - m * 1.4) / 2;
     photoWin = { x: m * 0.7, y: m * 0.7, w: heroW, h: heroH };
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
     drawPhoto(ctx, { x: m * 0.7 + heroW + m * 0.0 + 0.06 * u, y: m * 0.7, w: heroW - 0.06 * u, h: heroH },
       pick(1), content, design, u, false);
     // middle band: script title + name + message
-    const bandY = m * 0.7 + heroH + 0.14 * u;
+    const bandY = m * 0.7 + heroH + 0.1 * u;
     const r = textBlock(ctx, design, content, W / 2, bandY, W - m * 1.4, u, { nameIn: form === "square" ? 0.34 : 0.4 });
     fits = r.fits;
     // bottom 5x2 grid of small photos
-    const gridY = bandY + r.height + 0.16 * u;
+    const gridY = bandY + r.height + 0.12 * u;
     const gw = (W - m * 1.4 - 4 * 0.05 * u) / 5;
     const gh = Math.max(0.3 * u, (H - m * 0.7 - gridY - 0.05 * u) / 2);
     for (let i = 0; i < 10; i++) {
@@ -3311,16 +3288,22 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
     const gridY = H * 0.045, gridH = H * (sq ? 0.52 : 0.56);
     const cw = (W - m * 1.5 - gap * (cols - 1)) / cols;
     const ch = (gridH - gap * (rows - 1)) / rows;
+    const mw13 = W * 0.44, mh13 = H * (sq ? 0.34 : 0.38);
+    const main13 = { x: (W - mw13) / 2, y: gridY + gridH * 0.2, w: mw13, h: mh13 };
     let idx = 0;
     for (let rI = 0; rI < rows; rI++) for (let cI = 0; cI < cols; cI++) {
       const i = idx++;
+      const gx = m * 0.75 + cI * (cw + gap), gy = gridY + rI * (ch + gap);
+      const ovx = Math.max(0, Math.min(gx + cw, main13.x + main13.w) - Math.max(gx, main13.x));
+      const ovy = Math.max(0, Math.min(gy + ch, main13.y + main13.h) - Math.max(gy, main13.y));
+      if (ovx * ovy > cw * ch * 0.3) continue; // no hidden sliver places
       const cellPick = photos.length > 1 ? 1 + (i % (photos.length - 1)) : 0;
-      drawPhoto(ctx, { x: m * 0.75 + cI * (cw + gap), y: gridY + rI * (ch + gap),
+      drawPhoto(ctx, { x: gx, y: gy,
         w: cw, h: ch, filter: "grayscale(1) contrast(1.05)", slotId: 1 + (i % 11) },
         pick(cellPick), content, design, u, false);
     }
-    const mw = W * 0.44, mh = H * (sq ? 0.34 : 0.38);
-    photoWin = { x: (W - mw) / 2, y: gridY + gridH * 0.2, w: mw, h: mh, slotId: 0,
+    const mw = mw13, mh = mh13;
+    photoWin = { ...main13, slotId: 0,
       stroke: paper, strokeWidth: Math.max(2, 0.055 * u) };
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 0.07 * u;
@@ -3365,14 +3348,14 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
     // right, calendar under the heart, script text below.
     const sq = form === "square";
     hangingStars([m * 0.45, W - m * 0.45], H * 0.1);
-    const cellW = W * (sq ? 0.124 : 0.138), cellH = cellW * 0.92;
+    const cellW = W * (sq ? 0.135 : 0.15), cellH = cellW * 0.82;
     const heartX = m * 0.75, heartY = H * (sq ? 0.055 : 0.06);
-    const mainW = W * 0.25, mainH = mainW * 1.12;
-    const main = { x: heartX + cellW * 2.5 - mainW / 2, y: heartY + cellH * 1.55, w: mainW, h: mainH };
+    const mainW = W * 0.26, mainH = mainW * 1.12;
+    const main = { x: heartX + cellW * 2.5 - mainW / 2, y: heartY + cellH * 1.35, w: mainW, h: mainH };
     heartCells(heartX, heartY, cellW, cellH, undefined, 1, 0, main);
     photoWin = { ...main, slotId: 0, stroke: paper, strokeWidth: Math.max(2, 0.045 * u) };
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
-    const stripX = W * 0.725, stripW = W * 0.225, stripH = H * (sq ? 0.17 : 0.185);
+    const stripX = W * 0.755, stripW = W * 0.21, stripH = H * (sq ? 0.17 : 0.185);
     for (let i = 0; i < 3; i++) {
       ctx.save();
       ctx.translate(stripX + stripW / 2, H * 0.06 + i * (stripH + 0.05 * u) + stripH / 2);
@@ -3389,7 +3372,7 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
     const r = textBlock(ctx, design, content, W * 0.63, H * (sq ? 0.68 : 0.665),
       W * 0.62, u, { nameIn: 0.3 });
     fits = r.fits;
-    bowAt(W * 0.93, H * 0.93, 0.26 * u);
+    bowAt(W * 0.9, H * (sq ? 0.9 : 0.855), 0.22 * u);
     // bottom mini row fills the foot of the frame (one shared place)
     for (let i = 0; i < (sq ? 0 : 3); i++)
       polaroidAt(W * 0.07 + i * W * 0.3, H * 0.88, W * 0.24, H * 0.095,
@@ -3430,34 +3413,42 @@ function drawDesign(ctx, W, H, design, content, photo, opts = {}) {
       drawMotifShape(ctx, "star", hx + hw / 2, hy - 0.035 * u, 0.11 * u, accent, accent2, rng(seed + i));
       polaroidAt(hx, hy, hw, hh, i + 1, (i - 2) * 0.045, { slotId: i + 1 });
     }
-    const mw = W * 0.46, mh = H * (sq ? 0.27 : 0.29);
-    photoWin = { x: (W - mw) / 2, y: H * (sq ? 0.5 : 0.475), w: mw, h: mh, slotId: 0,
+    const mw = W * 0.46, mh = H * (sq ? 0.255 : 0.29);
+    photoWin = { x: (W - mw) / 2, y: H * (sq ? 0.49 : 0.475), w: mw, h: mh, slotId: 0,
       shape: "arch", stroke: accent, strokeWidth: Math.max(2, 0.04 * u) };
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
-    const r = textBlock(ctx, design, content, W / 2, H * (sq ? 0.77 : 0.785),
+    const r = textBlock(ctx, design, content, W / 2, H * (sq ? 0.775 : 0.785),
       W - m * 1.8, u, { nameIn: sq ? 0.27 : 0.3 });
     fits = r.fits;
   } else if (L === 17) {
     // Double Heart: colour heart top-left and B&W heart bottom-right
     // overlapping, main photo over the join, calendar + script below.
+    // 4-wide hearts with moderately larger cells (~15-17% of frame
+    // width) so every photo is clearly recognisable, not tiny.
+    // Cells hidden behind the main photo or the other heart are
+    // skipped — no invisible/sliver photo places.
     const sq = form === "square";
     hangingStars([m * 0.45, W - m * 0.45], H * 0.09);
-    const cellW = W * (sq ? 0.1 : 0.122), cellH = cellW * 0.92;
-    const mainW = W * 0.3, mainH = mainW * 1.12;
-    const main = { x: W / 2 - mainW / 2, y: H * (sq ? 0.22 : 0.24), w: mainW, h: mainH };
-    heartCells(m * 0.7, H * 0.05, cellW, cellH, undefined, 1, 0, main, 6);
-    heartCells(W - m * 0.7 - cellW * 5, H * (sq ? 0.25 : 0.31), cellW, cellH,
-      "grayscale(1) contrast(1.05)", 7, 5, main, 5);
+    const cellW = W * (sq ? 0.145 : form === "wide" ? 0.16 : 0.17), cellH = cellW * 0.82;
+    const heartPat = ["X..X", "XXXX", "XXXX", ".XX.", "<..X."];
+    const mainW = W * 0.31, mainH = mainW * 1.12;
+    const main = { x: W / 2 - mainW / 2, y: H * (sq ? 0.15 : form === "wide" ? 0.18 : 0.2), w: mainW, h: mainH };
+    const heart2 = { x: W - m * 0.55 - cellW * 4, y: H * (sq ? 0.16 : form === "wide" ? 0.22 : 0.24),
+      w: cellW * 4, h: cellH * 5 };
+    heartCells(m * 0.55, H * 0.03, cellW, cellH, undefined, 1, 0, main, 6, heartPat, heart2);
+    heartCells(heart2.x, heart2.y, cellW, cellH,
+      "grayscale(1) contrast(1.05)", 7, 5, main, 5, heartPat);
     photoWin = { ...main, slotId: 0, stroke: paper, strokeWidth: Math.max(2, 0.05 * u) };
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.32)"; ctx.shadowBlur = 0.06 * u;
     ctx.fillStyle = paper; ctx.fillRect(main.x, main.y, mainW, mainH);
     ctx.restore();
     drawPhoto(ctx, photoWin, pick(0), content, design, u, label);
-    bowAt(W * 0.1, H * (sq ? 0.62 : 0.66), 0.28 * u);
-    drawCalendar(ctx, m * 0.8, H * (sq ? 0.68 : 0.665), W * 0.28, u, ink, accent, content.date, paper);
-    const r = textBlock(ctx, design, content, W * 0.65, H * (sq ? 0.72 : 0.72),
-      W * 0.6, u, { nameIn: 0.32 });
+    const footY = H * (sq ? 0.775 : form === "wide" ? 0.735 : 0.73);
+    bowAt(W * 0.1, footY - H * 0.035, 0.28 * u);
+    drawCalendar(ctx, m * 0.8, footY, W * 0.26, u, ink, accent, content.date, paper);
+    const r = textBlock(ctx, design, content, W * 0.65, footY + H * 0.01,
+      W * 0.6, u, { nameIn: sq ? 0.28 : 0.32 });
     fits = r.fits;
   } else {
     // Gold roses: dark celebration frame, roses in corners, gold script
@@ -3590,14 +3581,17 @@ function defaultStickers(design) {
     // Diagonal Cascade: balloon top-right corner, confetti mid-right
     // edge (calendar top-left, note bottom-left stay clear)
     [{type:"balloon",x:0.92,y:0.08,scale:0.6,rot:0.1},{type:"confetti",x:0.93,y:0.45,scale:0.6,rot:0}],
-    // Centre-Break: confetti top corners over the grid edge
-    [{type:"confetti",x:0.08,y:0.06,scale:0.65,rot:0},{type:"balloon",x:0.92,y:0.9,scale:0.58,rot:0.1}],
+    // Centre-Break: confetti top-left, balloon cropped by the top-right
+    // corner (a bottom balloon covered the end of a long message)
+    [{type:"confetti",x:0.08,y:0.06,scale:0.65,rot:0},{type:"balloon",x:0.95,y:0.055,scale:0.5,rot:0.1}],
     // Split Strip: balloon top-right over main corner, cake bottom-right
     [{type:"balloon",x:0.92,y:0.07,scale:0.58,rot:0.1},{type:"confetti",x:0.07,y:0.94,scale:0.6,rot:0}],
-    // Heart and Strip: confetti bottom-left, balloon top-right corner
-    [{type:"confetti",x:0.08,y:0.94,scale:0.6,rot:0},{type:"balloon",x:0.92,y:0.07,scale:0.55,rot:0.1}],
-    // Dreamcatcher: confetti top-right, cake bottom corner
-    [{type:"confetti",x:0.9,y:0.07,scale:0.65,rot:0},{type:"cake",x:0.1,y:0.92,scale:0.58,rot:0}],
+    // Heart and Strip: confetti in the top gap between heart and strip
+    // (bottom-left covered the calendar / bottom photo row), balloon top-right
+    [{type:"confetti",x:0.63,y:0.1,scale:0.55,rot:0},{type:"balloon",x:0.92,y:0.07,scale:0.55,rot:0.1}],
+    // Dreamcatcher: confetti top-right, cake beside the arch photo
+    // (a bottom-corner cake covered a long name/message)
+    [{type:"confetti",x:0.9,y:0.07,scale:0.65,rot:0},{type:"cake",x:0.125,y:0.66,scale:0.52,rot:0}],
     // Double Heart: balloon top-right, confetti bottom-right
     [{type:"balloon",x:0.92,y:0.08,scale:0.58,rot:0.1},{type:"confetti",x:0.92,y:0.94,scale:0.6,rot:0}],
   ];
